@@ -21,6 +21,7 @@ import { config } from "dotenv";
 import express from "express";
 import { appendFile, readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import { makeBuyer } from "./buyer.js";
 
 config();
 
@@ -115,14 +116,17 @@ app.get("/check/:mint", async (req, res) => {
   });
 });
 
-// Public, free routes: who this agent is, and what it has sold.
-app.get("/", (_req, res) => res.json({
+// Public, free routes: who this agent is, what it has sold, and a page to try it.
+const PUBLIC_URL = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+app.get("/", (_req, res) => res.sendFile(path.resolve("public/index.html")));
+app.get("/info", (_req, res) => res.json({
   agent: "WHY Agent",
   does: "Sells on-chain evidence checks for Solana tokens to other agents, paid per call with x402 on Concordium.",
   paidRoute: "GET /check/:mint",
   priceMicroCcd: PRICE_MICRO_CCD,
   network: NETWORK,
   payTo: PAY_TO,
+  agentRegistry: { network: "testnet", contract: 12802, agentNumber: 1664, owner: PAY_TO },
   agentCard: "/.well-known/agent-card.json",
   accountabilityLog: "/log",
 }));
@@ -135,7 +139,35 @@ app.get("/log", async (_req, res) => {
 app.get("/.well-known/agent-card.json", async (_req, res) => {
   const card = await readFile(path.resolve("agent-card.json"), "utf8").catch(() => null);
   if (!card) return res.status(404).json({ error: "AGENT_CARD_NOT_PUBLISHED_YET" });
-  res.type("application/json").send(card);
+  res.type("application/json").send(card.replaceAll("{{PUBLIC_URL}}", PUBLIC_URL));
+});
+
+// Hosted demo buyer: lets anyone run the full paid flow without a wallet. The demo buyer
+// account pays real testnet CCD. Capped per visitor and per day so the account cannot be drained.
+const BUYER_ADDRESS = process.env.BUYER_CCD_ADDRESS || "";
+const BUYER_KEY = process.env.BUYER_CCD_PRIVATE_KEY || "";
+const demoBuy = BUYER_ADDRESS && BUYER_KEY ? makeBuyer(BUYER_ADDRESS, BUYER_KEY) : null;
+const DEMO_PER_DAY = Number(process.env.DEMO_PER_DAY || 200);
+const lastByIp = new Map<string, number>();
+let demoDay = "", demoCount = 0, demoBusy = 0;
+app.post("/demo/buy/:mint", async (req, res) => {
+  if (!demoBuy) return res.status(503).json({ error: "DEMO_BUYER_NOT_CONFIGURED" });
+  const mint = req.params.mint;
+  if (!MINT.test(mint)) return res.status(400).json({ error: "NOT_A_SOLANA_ADDRESS" });
+  const ip = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+  const now = Date.now();
+  if (now - (lastByIp.get(ip) || 0) < 20_000) return res.status(429).json({ error: "ONE_DEMO_EVERY_20_SECONDS" });
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== demoDay) { demoDay = day; demoCount = 0; }
+  if (demoCount >= DEMO_PER_DAY || demoBusy >= 3) return res.status(429).json({ error: "DEMO_LIMIT_REACHED_TRY_LATER" });
+  lastByIp.set(ip, now); demoCount++; demoBusy++;
+  try {
+    const result = await demoBuy(`http://127.0.0.1:${PORT}/check/${mint}`);
+    const tx = result.receipt?.transaction || null;
+    res.json({ ...result, buyer: BUYER_ADDRESS, explorer: tx ? getExplorerTxUrl(NETWORK, tx) : null });
+  } catch (e: any) {
+    res.status(500).json({ error: "DEMO_FAILED", detail: String(e?.message || e).slice(0, 300) });
+  } finally { demoBusy--; }
 });
 
 app.listen(PORT, () => console.log(`WHY Agent listening on http://localhost:${PORT} (${NETWORK})`));

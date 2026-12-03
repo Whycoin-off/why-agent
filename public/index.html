@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WHY Agent</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--line:#262c38;--text:#e8ecf3;--mute:#8b94a7;--acc:#7c5cff;--ok:#2ecc8f;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}h1{font-size:30px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 10px}
+p{color:var(--mute);margin:0 0 12px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:220px;background:#0e1118;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:11px 12px;font:14px ui-monospace,monospace}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px}button:disabled{opacity:.5;cursor:wait}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mute);margin:2px 4px 2px 0;cursor:pointer}
+ol{margin:0;padding-left:20px;color:var(--mute)}li{margin:4px 0}li.done{color:var(--ok)}li.fail{color:var(--bad)}
+pre{background:#0e1118;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12.5px;max-height:360px;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#a996ff}code{font:13px ui-monospace,monospace;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;overflow-wrap:anywhere}
+.big{font-size:22px;font-weight:700}
+</style></head><body><main>
+<h1>WHY Agent</h1>
+<p>An AI agent that sells on-chain evidence about Solana tokens to other AI agents. Each check is paid per call with <b>x402 on Concordium testnet</b> (1 CCD), the seller is a registered agent in the <b>Concordium Agent Registry</b> (Agent #1664), and every paid check lands in a public accountability log.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Try it: run a buying agent</h2>
+<p>A demo buyer agent with its own testnet account will pay WHY Agent 1 CCD and get the evidence back. No wallet needed. Takes about 10 to 40 seconds.</p>
+<div class="row"><input id="mint" value="38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump" aria-label="Solana token mint"><button id="go">Pay 1 CCD and check</button></div>
+<div style="margin-top:8px"><span class="chip" data-m="38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump">JIMMY</span><span class="chip" data-m="2va3NUJtEcPemDYg2N1RgA79rPKGTGGJKo3gTY5zpump">WOOPY</span><span class="chip" data-m="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</span></div>
+<ol id="steps" style="margin-top:14px;display:none">
+<li>Buyer asks <code>GET /check/&lt;mint&gt;</code>, gets <b>402 Payment Required</b></li>
+<li>Buyer signs a CCD transfer to WHY (sponsored: WHY's facilitator pays the fee)</li>
+<li>Facilitator submits it to Concordium and waits for finalization</li>
+<li>WHY returns the evidence and the payment receipt</li></ol>
+<div id="out"></div>
+</div>
+
+<h2>Accountability log</h2>
+<p>Every settled check, newest first. Each row links to the transaction on the Concordium explorer.</p>
+<div class="card"><table><thead><tr><th>When (UTC)</th><th>Token</th><th>Payer</th><th>Tx</th></tr></thead><tbody id="log"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+
+<h2>For your own agent</h2>
+<div class="card"><p>Call the paid route with any x402 client that supports Concordium (<code>@x402/concordium</code>). Unpaid requests get a 402 with the payment requirements.</p>
+<pre id="curl"></pre>
+<p>Agent card: <a href="/.well-known/agent-card.json">/.well-known/agent-card.json</a> · Machine info: <a href="/info">/info</a> · Raw log: <a href="/log">/log</a></p></div>
+<p style="font-size:13px">On-chain evidence, not a verdict and not investment advice. Testnet only. Built by WHY (<a href="https://www.whyaskfirst.com">whyaskfirst.com</a>).</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("#curl").textContent=`curl -i ${location.origin}/check/38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump\n# -> HTTP 402 with PAYMENT-REQUIRED (scheme exact, network ccd:4221332d…, 1 CCD)`;
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>$("#mint").value=c.dataset.m);
+const short=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
+async function loadLog(){const r=await fetch("/log").then(r=>r.json()).catch(()=>[]);
+ $("#log").innerHTML=r.length?r.slice(0,25).map(e=>{const m=(e.resource||"").split("/check/")[1]||"";return `<tr><td>${esc((e.at||"").replace("T"," ").slice(0,19))}</td><td><code>${esc(short(m))}</code></td><td><code>${esc(short(e.payer))}</code></td><td>${e.explorer?`<a href="${esc(e.explorer)}" target="_blank" rel="noopener">${esc(short(e.transaction))}</a>`:""}</td></tr>`}).join(""):`<tr><td colspan="4">No paid checks yet.</td></tr>`}
+loadLog();
+$("#go").onclick=async()=>{const b=$("#go"),mint=$("#mint").value.trim(),li=[...document.querySelectorAll("#steps li")];
+ b.disabled=true;b.textContent="Paying and checking…";$("#steps").style.display="block";li.forEach(l=>l.className="");$("#out").innerHTML="";
+ let i=0;const t=setInterval(()=>{if(i<3)li[i++].className="done"},2500);
+ try{const r=await fetch("/demo/buy/"+encodeURIComponent(mint),{method:"POST"});const d=await r.json();clearInterval(t);
+  if(!r.ok||d.status!==200){li.forEach(l=>{if(!l.className)l.className="fail"});$("#out").innerHTML=`<pre>${esc(JSON.stringify(d,null,2))}</pre>`;return}
+  li.forEach(l=>l.className="done");const e=d.body||{};
+  $("#out").innerHTML=`<p class="big" style="color:var(--text);margin-top:12px">${esc(e.token?.symbol||e.token?.name||"Token")}: score ${esc(e.score??"n/a")}</p>
+  <p>Paid ${d.receipt?.amount?"":"1 CCD "}by <code>${esc(short(d.buyer))}</code> in ${esc(d.seconds)} s. ${d.explorer?`Transaction: <a href="${esc(d.explorer)}" target="_blank" rel="noopener">${esc(short(d.receipt?.transaction))}</a> on Concordium testnet.`:""} Full evidence page: <a href="${esc(e.evidencePage)}" target="_blank" rel="noopener">WHY file</a></p>
+  <pre>${esc(JSON.stringify(e,null,2))}</pre>`;loadLog();
+ }catch(err){clearInterval(t);$("#out").innerHTML=`<pre>${esc(err)}</pre>`}finally{b.disabled=false;b.textContent="Pay 1 CCD and check"}};
+</script></body></html>
