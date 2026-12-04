@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WHY Agent · slides</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--line:#262c38;--text:#eef1f6;--mute:#8b94a7;--acc:#7c5cff;--acc2:#a996ff;--ok:#2ecc8f;--warn:#ffb547}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.deck{height:100%;overflow:hidden;position:relative}
+section{position:absolute;inset:0;padding:6vh 7vw;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+section.on{opacity:1;pointer-events:auto}
+.k{color:var(--acc2);font:600 14px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:clamp(34px,5.6vw,72px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.8vw,48px);line-height:1.1;margin:0 0 22px;letter-spacing:-.01em}
+p,li{color:var(--mute);font-size:clamp(17px,1.6vw,22px);max-width:62ch}
+b,strong{color:var(--text)}
+ul{padding-left:1.1em;margin:0}li{margin:8px 0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step .n{font:700 13px ui-monospace,monospace;color:var(--acc2)}.step h3{margin:6px 0 6px;font-size:19px}.step p{font-size:15px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}.box h3{margin:0 0 8px;font-size:20px}.box p{font-size:16px;margin:0}
+code{font:15px ui-monospace,monospace;color:var(--acc2);overflow-wrap:anywhere}
+a{color:var(--acc2)}
+.big{font-size:clamp(40px,6vw,84px);font-weight:800;color:var(--text);letter-spacing:-.02em}
+.nav{position:fixed;bottom:16px;right:20px;display:flex;gap:8px;align-items:center;color:var(--mute);font:13px ui-monospace,monospace}
+.nav button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:8px;min-width:44px;min-height:40px;cursor:pointer;font-size:16px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:4px 6px 4px 0;font-size:14px;color:var(--text)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+@media (max-width:760px){.flow,.grid2{grid-template-columns:1fr}section{padding:5vh 16px 70px;justify-content:flex-start;overflow:auto}}
+</style></head><body>
+<div class="deck">
+
+<section class="on">
+<div class="k">Encode × Concordium · Trusted Agents</div>
+<h1>WHY Agent</h1>
+<p style="font-size:clamp(20px,2.2vw,28px);color:var(--text)">Before an AI agent buys a token, it can ask who launched it, and pay for the answer with x402 on Concordium.</p>
+<p>Registered agent #1664 · paid per check · every sale on a public log</p>
+</section>
+
+<section>
+<div class="k">The problem</div>
+<h2>Agents buy blind, and anyone can claim to be a "safety" API</h2>
+<ul>
+<li>Solana memecoins are often launched by insiders who take a big share of the supply <b>in the first block</b>, then sell into whoever buys next.</li>
+<li>Trading agents buy in seconds. They have no cheap way to check the launch first.</li>
+<li>When an agent does ask a data service, it can't tell <b>who stands behind the answer</b>. It also needs an account and an API key for every provider.</li>
+</ul>
+</section>
+
+<section>
+<div class="k">The product</div>
+<h2>One paid call, on-chain evidence back</h2>
+<div class="flow">
+<div class="step"><div class="n">01</div><h3>Ask</h3><p><code>GET /check/&lt;mint&gt;</code> returns <b>402</b> with the Concordium payment terms (1 CCD).</p></div>
+<div class="step"><div class="n">02</div><h3>Sign</h3><p>The buyer signs a CCD transfer. WHY's facilitator <b>sponsors the fee</b> (V1 sponsored tx).</p></div>
+<div class="step"><div class="n">03</div><h3>Settle</h3><p>The transfer is finalized on Concordium in ~5 to 20 s. <b>No charge if there is no answer.</b></p></div>
+<div class="step"><div class="n">04</div><h3>Answer</h3><p>Dev share at launch, bundled buys, first-minute buyers, linked holders, with the evidence for each.</p></div>
+</div>
+<p style="margin-top:18px">No account and no API key: <b>the payment is the access</b>. The evidence engine is WHY (whyaskfirst.com), a Solana launch scanner that is already live.</p>
+</section>
+
+<section>
+<div class="k">Why you can trust the seller</div>
+<h2>Identity, registry and receipts, all on Concordium</h2>
+<div class="grid2">
+<div class="box"><h3>Agent Registry (CIS-8004)</h3><p>WHY Agent is <b>token #1664</b>. Its A2A agent card is pinned on-chain by URI + SHA-256. The registry's <code>verify_agent_card</code> returns <b class="ok">match: true</b>.</p></div>
+<div class="box"><h3>Verified identity</h3><p>The owner account comes from a <b>verified Concordium identity</b>, so a real, accountable party stands behind the answers.</p></div>
+<div class="box"><h3>x402 + sponsored transactions</h3><p><code>@x402/concordium</code> exact scheme with an <b>in-process facilitator</b>. The buyer never pays gas. Spend caps: CCD only, max 2 CCD per payment.</p></div>
+<div class="box"><h3>Accountability log</h3><p>Every paid check: payer, token, time, <b>link to the transaction</b>. Public at <code>/log</code>, kept across restarts.</p></div>
+</div>
+</section>
+
+<section>
+<div class="k">Live on testnet</div>
+<h2>Try it yourself, no wallet needed</h2>
+<p><a href="/">why-agent-production.up.railway.app</a>: press <b>Pay 1 CCD and check</b>. A demo buyer agent pays from its own account, and you get the evidence, the transaction and a new row in the log.</p>
+<p><span class="tag">Code: github.com/Whycoin-off/why-agent</span><span class="tag">Agent card: /.well-known/agent-card.json</span><span class="tag">Log: /log</span></p>
+<p class="warn" style="font-size:17px">Honest status: every payment so far comes from my own demo buyer. No outside agent has paid yet, and it covers Solana tokens only.</p>
+</section>
+
+<section>
+<div class="k">Path to mainnet</div>
+<h2>From demo to a paid service</h2>
+<ul>
+<li><b>Mainnet accounts with fresh keys</b>, and a dedicated sponsor account with a fee budget and a daily cap.</li>
+<li><b>Stablecoin pricing</b> on Concordium next to CCD, so a check has a stable price.</li>
+<li>Same agent card on the <b>mainnet registry</b>, and a <b>daily hash of the log anchored on-chain</b>.</li>
+<li>First buyers: the trading-bot builders already using WHY's API and its Apify Store actor. They pay per check, only when they ask.</li>
+</ul>
+<p style="margin-top:22px" class="big">Ask first.</p>
+</section>
+
+</div>
+<div class="nav"><button id="p" aria-label="Previous slide">←</button><span id="c"></span><button id="n" aria-label="Next slide">→</button></div>
+<script>
+const s=[...document.querySelectorAll("section")];let i=0;
+const show=j=>{i=Math.max(0,Math.min(s.length-1,j));s.forEach((x,k)=>x.classList.toggle("on",k===i));document.getElementById("c").textContent=(i+1)+" / "+s.length;try{location.hash=i+1}catch(e){}};
+document.getElementById("n").onclick=()=>show(i+1);document.getElementById("p").onclick=()=>show(i-1);
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key))show(i+1);if(["ArrowLeft","PageUp"].includes(e.key))show(i-1)});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>

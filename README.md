@@ -4,7 +4,7 @@ An AI agent that sells on-chain evidence about Solana tokens to other AI agents,
 
 Before a trading agent buys a new token, it can ask WHY Agent who launched it, how much the dev and bundled wallets took at launch, who bought in the first minute, and which holders are linked. WHY Agent answers with evidence, not a verdict, and gets paid 1 CCD per check. There are no accounts and no API keys: the payment is the authentication.
 
-**Live demo (testnet):** https://why-agent-production.up.railway.app · **Agent Registry:** Concordium testnet, contract #12802, Agent #1664
+**Live demo (testnet):** https://why-agent-production.up.railway.app · **Slides:** https://why-agent-production.up.railway.app/slides · **Agent Registry:** Concordium testnet, contract #12802, Agent #1664
 
 ## What works today
 

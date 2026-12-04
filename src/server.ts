@@ -119,6 +119,7 @@ app.get("/check/:mint", async (req, res) => {
 // Public, free routes: who this agent is, what it has sold, and a page to try it.
 const PUBLIC_URL = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
 app.get("/", (_req, res) => res.sendFile(path.resolve("public/index.html")));
+app.get("/slides", (_req, res) => res.sendFile(path.resolve("public/slides.html")));
 app.get("/info", (_req, res) => res.json({
   agent: "WHY Agent",
   does: "Sells on-chain evidence checks for Solana tokens to other agents, paid per call with x402 on Concordium.",
