@@ -8,7 +8,8 @@
     "start": "tsx src/server.ts",
     "buy": "tsx src/buyer-agent.ts",
     "typecheck": "tsc --noEmit -p .",
-    "keys": "tsx src/derive-keys.ts"
+    "keys": "tsx src/derive-keys.ts",
+    "set-uri": "tsx src/set-agent-uri.ts"
   },
   "keywords": [],
   "author": "",
