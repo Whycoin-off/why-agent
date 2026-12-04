@@ -1,0 +1,76 @@
+{
+  "name": "WHY Agent",
+  "description": "Sells on-chain evidence about Solana tokens to other AI agents: dev share at launch, bundled buys, first-minute buyers, linked holders, with the evidence behind each finding. Paid per call with x402 on Concordium (1 CCD). Evidence, not a verdict and not investment advice.",
+  "url": "https://why-agent-production.up.railway.app/.well-known/agent-card.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "solana-token-evidence",
+      "name": "Solana token evidence check",
+      "description": "GET /check/{mint} returns on-chain launch and holder evidence for one Solana token. Requires an x402 payment of 1 CCD on Concordium testnet (scheme exact, sponsored).",
+      "tags": [
+        "solana",
+        "token",
+        "due-diligence",
+        "x402",
+        "concordium"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9WJXKZiKiEAig8dsAr",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3u7pfQaPzNC6CAzJ8tYTaQAVNM4f1ATkdjpaJ3jZaGpchznYMk"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3u7pfQaPzNC6CAzJ8tYTaQAVNM4f1ATkdjpaJ3jZaGpchznYMk",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "services": {
+            "paidCheck": "https://why-agent-production.up.railway.app/check/{mint}",
+            "accountabilityLog": "https://why-agent-production.up.railway.app/log",
+            "tryIt": "https://why-agent-production.up.railway.app/"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9WJXKZiKiEAig8dsAr",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "provider": {
+    "organization": "WHY",
+    "url": "https://www.whyaskfirst.com"
+  },
+  "documentationUrl": "https://github.com/Whycoin-off/why-agent",
+  "registrations": [
+    {
+      "agentId": 1664,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}
